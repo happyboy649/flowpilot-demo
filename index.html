@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowPilot — AI-Powered Project Management Assistant</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>✈️</text></svg>">
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2237;
+            --border: #1e2d50;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --accent: #60a5fa;
+            --accent-dim: #3b82f6;
+            --green: #34d399;
+            --amber: #fbbf24;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+            --red: #f87171;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ── Nav ── */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span { color: var(--accent); }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: var(--text); }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--accent-dim);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-card);
+            color: var(--text);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent-dim);
+        }
+
+        .btn-outline:hover {
+            background: rgba(59,130,246,0.1);
+        }
+
+        /* ── Hero ── */
+        .hero {
+            text-align: center;
+            padding: 100px 0 60px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: rgba(96,165,250,0.1);
+            color: var(--accent);
+            border: 1px solid rgba(96,165,250,0.2);
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-dim);
+            max-width: 680px;
+            margin: 0 auto 36px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hero .btn { font-size: 1rem; padding: 12px 32px; }
+
+        /* ── Stats ── */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            padding: 60px 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .stat-item { text-align: center; }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        /* ── Section common ── */
+        section { padding: 80px 0; }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 1rem;
+            margin-bottom: 52px;
+        }
+
+        /* ── Features ── */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.25s;
+        }
+
+        .feature-card:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(96,165,250,0.3);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .feature-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .tag-blue { background: rgba(96,165,250,0.15); color: var(--accent); }
+        .tag-green { background: rgba(52,211,153,0.15); color: var(--green); }
+        .tag-amber { background: rgba(251,191,36,0.15); color: var(--amber); }
+        .tag-purple { background: rgba(167,139,250,0.15); color: var(--purple); }
+
+        /* ── Architecture ── */
+        .arch-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px;
+            margin-top: 20px;
+        }
+
+        .arch-flow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .arch-node {
+            background: rgba(96,165,250,0.08);
+            border: 1px solid rgba(96,165,250,0.2);
+            border-radius: 12px;
+            padding: 16px 24px;
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .arch-node .icon { font-size: 1.5rem; }
+        .arch-node .label { font-size: 0.85rem; margin-top: 6px; color: var(--text-dim); }
+        .arch-node .name { font-size: 0.95rem; font-weight: 600; }
+
+        .arch-arrow { color: var(--text-dim); font-size: 1.4rem; }
+
+        .arch-detail {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .arch-detail-item {
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(15,23,42,0.5);
+        }
+
+        .arch-detail-item h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--accent);
+        }
+
+        .arch-detail-item p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        /* ── Tech Stack ── */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .tech-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .tech-card:hover { border-color: rgba(96,165,250,0.3); }
+
+        .tech-card h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .tech-card p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* ── Screenshots Placeholder ── */
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .screenshot-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.25s;
+        }
+
+        .screenshot-card:hover { border-color: rgba(96,165,250,0.3); }
+
+        .screenshot-placeholder {
+            background: linear-gradient(135deg, #0f172a, #1a2237);
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .screenshot-card .caption {
+            padding: 16px;
+        }
+
+        .screenshot-card .caption h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .screenshot-card .caption p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* ── Showcase ── */
+        .showcase {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px;
+            margin-top: 20px;
+        }
+
+        .showcase-item {
+            display: flex;
+            gap: 24px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .showcase-item:last-child { border-bottom: none; }
+
+        .showcase-icon { font-size: 1.5rem; flex-shrink: 0; }
+
+        .showcase-content h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .showcase-content p {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-bottom: 4px;
+        }
+
+        .showcase-content code {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            background: rgba(96,165,250,0.1);
+            color: var(--accent);
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            margin: 2px;
+        }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        footer a { color: var(--accent); text-decoration: none; }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 16px;
+        }
+
+        .footer-links a { color: var(--text-dim); text-decoration: none; font-size: 0.85rem; }
+        .footer-links a:hover { color: var(--text); }
+
+        /* ── Responsive ── */
+        @media (max-width: 900px) {
+            .features-grid { grid-template-columns: 1fr; }
+            .arch-detail { grid-template-columns: 1fr; }
+            .tech-grid { grid-template-columns: repeat(2, 1fr); }
+            .screenshots-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .hero h1 { font-size: 2rem; }
+            .hero { padding: 60px 0 40px; }
+            .stats { gap: 30px; }
+            .nav-links { gap: 16px; }
+            .arch-flow { flex-direction: column; }
+            .arch-arrow { transform: rotate(90deg); }
+            .tech-grid { grid-template-columns: repeat(2, 1fr); }
+            section { padding: 50px 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+    <div class="logo">✈️ <span>Flow</span>Pilot</div>
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#tech">Tech</a>
+        <a href="#demo">Demo</a>
+        <a href="https://github.com/haikuotiankong/flowpilot-demo" target="_blank" class="btn btn-ghost">GitHub</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-badge">⚡ AI-Powered · Open Source · Production Ready</div>
+        <h1>
+            Your<br>
+            <span class="highlight">Project Management Co-Pilot</span>
+        </h1>
+        <p>
+            FlowPilot automates meeting minutes, task tracking, knowledge capture,
+            and team notifications — so you can focus on decisions that matter.
+            Built for global teams working across time zones.
+        </p>
+        <div class="hero-buttons">
+            <a href="https://github.com/haikuotiankong/flowpilot-demo" class="btn btn-primary">View on GitHub →</a>
+            <a href="#features" class="btn btn-ghost">Explore Features</a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats -->
+<div class="container">
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-number">4</div>
+            <div class="stat-label">Core Modules</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">10+</div>
+            <div class="stat-label">Integrated Tools</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">24/7</div>
+            <div class="stat-label">Automated Workflow</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">Self-Hosted</div>
+        </div>
+    </div>
+</div>
+
+<!-- Features -->
+<section id="features">
+    <div class="container">
+        <h2 class="section-title">Core Capabilities</h2>
+        <p class="section-subtitle">Four autonomous agents working together to keep your projects on track</p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-tag tag-blue">🎯 Task Manager</div>
+                <div class="feature-icon">📋</div>
+                <h3>Intelligent Task Orchestration</h3>
+                <p>
+                    Context-aware task parser that extracts action items from conversations,
+                    meeting notes, and documents — then organizes them into a structured,
+                    trackable workflow with deadlines and priorities.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-tag tag-green">🤖 Bot Commander</div>
+                <div class="feature-icon">💬</div>
+                <h3>Team Chat Integration</h3>
+                <p>
+                    Seamless Feishu/Lark bot that bridges AI capabilities into your daily
+                    conversation flow. Ask questions, trigger workflows, and receive
+                    proactive notifications — all from within your team chat.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-tag tag-amber">📝 Minute Taker</div>
+                <div class="feature-icon">🎙️</div>
+                <h3>Automated Meeting Summaries</h3>
+                <p>
+                    Voice-to-text transcripts → structured summaries → action items.
+                    Processes AI-generated transcripts through a pipeline that extracts
+                    decisions, action owners, and deadlines into formatted meeting notes.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-tag tag-purple">📓 Knowledge Scribe</div>
+                <div class="feature-icon">🧠</div>
+                <h3>Automatic Knowledge Capture</h3>
+                <p>
+                    Identifies and preserves high-value insights from daily work. Every
+                    decision, lesson learned, or best practice is automatically written
+                    to your knowledge base — searchable, tagged, and ready to use.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Architecture -->
+<section id="arch">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">An agent-based architecture that runs autonomously</p>
+
+        <div class="arch-section">
+            <div class="arch-flow">
+                <div class="arch-node">
+                    <div class="icon">📥</div>
+                    <div class="name">Input</div>
+                    <div class="label">Chat / Voice / Files</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                    <div class="icon">🤖</div>
+                    <div class="name">Hermes Agent</div>
+                    <div class="label">Decision Router</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                    <div class="icon">👥</div>
+                    <div class="name">Sub-Agents</div>
+                    <div class="label">Specialized Workers</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-node">
+                    <div class="icon">📤</div>
+                    <div class="name">Output</div>
+                    <div class="label">KB / Chat / Tasks</div>
+                </div>
+            </div>
+
+            <div class="arch-detail">
+                <div class="arch-detail-item">
+                    <h4>🎯 Task Manager</h4>
+                    <p>Routes tasks to the right subsystem. Handles context, priority, and deadline management across all active projects.</p>
+                </div>
+                <div class="arch-detail-item">
+                    <h4>🤖 Bot Interface</h4>
+                    <p>Bridges AI capabilities into Feishu/Lark. Supports @-mentions, slash commands, and scheduled push notifications.</p>
+                </div>
+                <div class="arch-detail-item">
+                    <h4>📓 Knowledge Sync</h4>
+                    <p>Bidirectional sync between AI memory and Obsidian vault. Daily reflection reports are auto-generated and pushed to team chat.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Showcase / Real-world usage (text only, no company info) -->
+<section id="usage">
+    <div class="container">
+        <h2 class="section-title">Real-World Use Cases</h2>
+        <p class="section-subtitle">How FlowPilot helps in day-to-day project management</p>
+
+        <div class="showcase">
+            <div class="showcase-item">
+                <div class="showcase-icon">🎙️</div>
+                <div class="showcase-content">
+                    <h4>From Voice Recording to Structured Minutes</h4>
+                    <p>Voice transcript → speaker diarization → summary extraction → markdown meeting notes → knowledge base</p>
+                    <p><code>Input: audio/mp4</code> <code>→ Pipeline: ASR → NLP</code> <code>→ Output: structured .md</code></p>
+                </div>
+            </div>
+
+            <div class="showcase-item">
+                <div class="showcase-icon">💬</div>
+                <div class="showcase-content">
+                    <h4>@-Mention Your AI Assistant in Team Chat</h4>
+                    <p>Tag the bot in a group conversation to query project status, recent updates, or pending tasks — response in seconds.</p>
+                    <p><code>@_user_1</code> <code>→ Feishu MCP bridge</code> <code>→ Hermes Agent</code> <code>→ Reply in chat</code></p>
+                </div>
+            </div>
+
+            <div class="showcase-item">
+                <div class="showcase-icon">📓</div>
+                <div class="showcase-content">
+                    <h4>Automatic Knowledge Capture</h4>
+                    <p>Key decisions and insights from daily work are automatically written to <code>00-Inbox/</code> as structured notes with tags and frontmatter.</p>
+                    <p><code>Type: decision</code> <code>Tags: [project, topic]</code> <code>→ Written to Obsidian</code></p>
+                </div>
+            </div>
+
+            <div class="showcase-item">
+                <div class="showcase-icon">🔄</div>
+                <div class="showcase-content">
+                    <h4>Nightly Reflection Reports</h4>
+                    <p>Every night at 22:00, a cron job scans the day's knowledge changes, generates a digest report, and pushes it to the team Feishu group.</p>
+                    <p><code>Cron: 0 22 * * *</code> <code>→ Scan vault</code> <code>→ Generate digest</code> <code>→ Push to chat</code></p>
+                </div>
+            </div>
+
+            <div class="showcase-item">
+                <div class="showcase-icon">📊</div>
+                <div class="showcase-content">
+                    <h4>Workflow Logging & Audit Trail</h4>
+                    <p>Every complex workflow step is logged to structured JSON files, enabling cross-session context restoration and debugging.</p>
+                    <p><code>Workflow: meeting-summary</code> <code>→ Log: workflow_logs/</code> <code>→ Restorable</code></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tech Stack -->
+<section id="tech">
+    <div class="container">
+        <h2 class="section-title">Technology Stack</h2>
+        <p class="section-subtitle">Built on open-source foundations, designed for extensibility</p>
+
+        <div class="tech-grid">
+            <div class="tech-card">
+                <div class="feature-icon" style="margin-bottom: 8px;">🐍</div>
+                <h4>Python</h4>
+                <p>Core agent logic, sub-agent orchestration, and workflow automation</p>
+            </div>
+            <div class="tech-card">
+                <div class="feature-icon" style="margin-bottom: 8px;">🤖</div>
+                <h4>Hermes Agent</h4>
+                <p>Multi-provider AI agent framework with tool-calling and skill system</p>
+            </div>
+            <div class="tech-card">
+                <div class="feature-icon" style="margin-bottom: 8px;">💬</div>
+                <h4>Feishu / Lark</h4>
+                <p>Team chat integration via MCP bridge for notifications and interactions</p>
+            </div>
+            <div class="tech-card">
+                <div class="feature-icon" style="margin-bottom: 8px;">📓</div>
+                <h4>Obsidian</h4>
+                <p>Local-first knowledge base with auto-generated structured notes</p>
+            </div>
+            <div class="tech-card">
+                <div class="feature-icon" style="margin-bottom: 8px;">🕐</div>
+                <h4>Systemd / Cron</h4>
+                <p>Scheduled tasks for nightly reports, workflow execution, and monitoring</p>
+            </div>
+            <div class="tech-card">
+                <div class="feature-icon" style="margin-bottom: 8px;">🔌</div>
+                <h4>MCP Protocol</h4>
+                <p>Model Context Protocol for standardized tool integration and discovery</p>
+            </div>
+            <div class="tech-card">
+                <div class="feature-icon" style="margin-bottom: 8px;">🖥️</div>
+                <h4>WSL + Linux</h4>
+                <p>Runs on WSL with automatic startup, web dashboard, and process management</p>
+            </div>
+            <div class="tech-card">
+                <div class="feature-icon" style="margin-bottom: 8px;">📊</div>
+                <h4>Structured Logging</h4>
+                <p>Every workflow step is JSON-logged for audit trail and debugging</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Screenshots placeholder -->
+<section id="demo">
+    <div class="container">
+        <h2 class="section-title">Demo Gallery</h2>
+        <p class="section-subtitle">Screenshots coming soon — showing the actual interface in action</p>
+
+        <div class="screenshots-grid">
+            <div class="screenshot-card">
+                <div class="screenshot-placeholder">📋</div>
+                <div class="caption">
+                    <h4>Task Dashboard</h4>
+                    <p>Agent-managed task list with real-time status updates and priority tracking</p>
+                </div>
+            </div>
+            <div class="screenshot-card">
+                <div class="screenshot-placeholder">💬</div>
+                <div class="caption">
+                    <h4>Feishu Bot Interaction</h4>
+                    <p>@-mention the bot in team chat to query project status or trigger workflows</p>
+                </div>
+            </div>
+            <div class="screenshot-card">
+                <div class="screenshot-placeholder">📝</div>
+                <div class="caption">
+                    <h4>Meeting Summary Output</h4>
+                    <p>Structured meeting notes with decisions, action items, and owners extracted automatically</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section style="padding: 60px 0 80px;">
+    <div class="container" style="text-align: center;">
+        <h2 style="font-size: 1.8rem; font-weight: 700; margin-bottom: 12px;">Interested in FlowPilot?</h2>
+        <p style="color: var(--text-dim); max-width: 500px; margin: 0 auto 28px;">
+            FlowPilot is an open-source project. Check out the repository for documentation,
+            configuration guides, and setup instructions.
+        </p>
+        <a href="https://github.com/haikuotiankong/flowpilot-demo" class="btn btn-primary" style="font-size: 1rem; padding: 14px 36px;">View on GitHub →</a>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <div class="footer-links">
+            <a href="#features">Features</a>
+            <a href="#tech">Tech Stack</a>
+            <a href="#demo">Gallery</a>
+            <a href="https://github.com/haikuotiankong/flowpilot-demo">GitHub</a>
+        </div>
+        <p>Built with ❤️ · FlowPilot is an open-source project</p>
+        <p style="margin-top: 4px;">© 2026 FlowPilot. No company affiliation.</p>
+    </div>
+</footer>
+
+</body>
+</html>
